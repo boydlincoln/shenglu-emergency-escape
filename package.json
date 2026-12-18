@@ -1,0 +1,21 @@
+{
+  "name": "shenglu-emergency-escape",
+  "version": "1.3.0",
+  "private": true,
+  "description": "生路 · 支持手机与车载模式、普通话与方言播报的紧急安全逃生指南（PWA / Android WebView）",
+  "scripts": {
+    "start": "node server.mjs",
+    "test": "node --test tests/",
+    "test:e2e": "node tests/e2e.mjs",
+    "test:tts": "node scripts/tts-smoke.mjs",
+    "mobile:audio": "node scripts/generate-mobile-audio.mjs",
+    "mobile:assets": "node scripts/sync-mobile-assets.mjs",
+    "icons": "node scripts/generate-icons.mjs"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "dependencies": {
+    "msedge-tts": "^2.1.1"
+  }
+}

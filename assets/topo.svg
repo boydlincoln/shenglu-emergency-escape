@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="640" viewBox="0 0 640 640">
+  <g fill="none" stroke="#F6F1E6" stroke-opacity=".1" stroke-width="1.2">
+    <path d="M-60 110C40 40 150 50 220 130s150 120 270 50 140-80 190-40"/>
+    <path d="M-60 170C40 100 150 110 220 190s150 120 270 50 140-80 190-40"/>
+    <path d="M-60 230C40 160 150 170 220 250s150 120 270 50 140-80 190-40"/>
+    <path d="M-60 500C80 420 200 430 280 500s180 100 280 20 120-60 160-30"/>
+    <path d="M-60 560C80 480 200 490 280 560s180 100 280 20 120-60 160-30"/>
+    <ellipse cx="500" cy="360" rx="90" ry="70" transform="rotate(-24 500 360)"/>
+    <ellipse cx="500" cy="360" rx="130" ry="100" transform="rotate(-24 500 360)"/>
+    <ellipse cx="500" cy="360" rx="170" ry="132" transform="rotate(-24 500 360)"/>
+    <ellipse cx="90" cy="390" rx="56" ry="42" transform="rotate(18 90 390)"/>
+    <ellipse cx="90" cy="390" rx="88" ry="68" transform="rotate(18 90 390)"/>
+  </g>
+</svg>

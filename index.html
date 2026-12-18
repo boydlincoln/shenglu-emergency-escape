@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>生路 · 语音应急逃生助手</title>
+  <meta name="description" content="生路是一款语音优先的紧急安全逃生指南：支持手机与车载模式、普通话与 5 种方言，粤语/东北话/陕西话可方言播报；火灾、泥石流、地震、洪水、溺水、踩踏、燃气泄漏、电梯困人，说一句就能听到先做什么、别做什么、怎么求救。">
+  <meta name="theme-color" content="#0A100D">
+  <meta name="color-scheme" content="dark">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="生路">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <a class="skip-link" href="#voiceConsole">跳到语音操作区</a>
+  <div class="app" id="app">
+    <div class="app-backdrop" aria-hidden="true"></div>
+
+    <header class="topbar">
+      <a class="brand" href="./" aria-label="生路 · 语音应急逃生助手">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 48 48" focusable="false">
+            <rect x="3" y="3" width="42" height="42" rx="13" fill="#FF5C2B"/>
+            <path d="M20 14h-3.5A3.5 3.5 0 0 0 13 17.5v13A3.5 3.5 0 0 0 16.5 34H20" fill="none" stroke="#0A100D" stroke-width="4" stroke-linecap="round"/>
+            <path d="M18 24h15m0 0-4.8-4.8M33 24l-4.8 4.8" fill="none" stroke="#0A100D" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+            <circle cx="35.5" cy="35.5" r="2.2" fill="#D7F36B"/>
+          </svg>
+        </span>
+        <span class="brand-copy">
+          <strong>生路</strong>
+          <span>语音应急逃生助手</span>
+        </span>
+      </a>
+      <div class="topbar-right">
+        <span class="top-meta" id="offlineBadge" title="逃生方案与识别引擎已内置，无网络也能查询；浏览器语音识别可能需要联网。">
+          <span class="meta-dot" aria-hidden="true"></span>
+          <span id="offlineText">32 个困境 · 方案离线可用</span>
+        </span>
+        <label class="dialect-picker" for="dialectSelect" title="切换方言识别与播报语音">
+          <span class="dialect-picker-icon" id="dialectIcon" aria-hidden="true"></span>
+          <span class="dialect-picker-label" aria-hidden="true">方言</span>
+          <select id="dialectSelect" aria-label="方言模式">
+            <option value="mandarin">普通话</option>
+          </select>
+          <span class="dialect-picker-caret" aria-hidden="true"></span>
+        </label>
+        <button id="autoSpeakToggle" class="pill-toggle" type="button" aria-pressed="true" title="自动播报逃生指令">
+          <span class="pill-toggle-icon" id="autoSpeakIcon" aria-hidden="true"></span>
+          <span class="pill-toggle-label">自动播报</span>
+          <span class="pill-toggle-state" id="autoSpeakState">开</span>
+        </button>
+        <button id="helpButton" class="help-button" type="button" aria-label="打开使用说明" aria-haspopup="dialog" aria-controls="helpModal">
+          <span id="helpIcon" aria-hidden="true"></span>
+          <span>怎么用</span>
+        </button>
+      </div>
+    </header>
+    <div class="offline-banner" id="offlineBanner" role="status" hidden>当前离线 · 逃生方案仍可查，语音识别可能需要网络</div>
+
+    <main class="workspace">
+      <section class="voice-stage" aria-labelledby="heroTitle">
+        <div class="hero">
+          <div class="hero-top">
+            <div class="eyebrow"><span class="eyebrow-line" aria-hidden="true"></span><span>语音优先 · 紧急时刻不用打字</span></div>
+            <button id="carModeToggle" class="car-toggle" type="button" aria-pressed="false" title="打开车载模式：大按钮、语音优先、保持亮屏">
+              <span class="car-toggle-icon" id="carIcon" aria-hidden="true"></span>
+              <span id="carToggleLabel">车载模式</span>
+            </button>
+          </div>
+          <h1 id="heroTitle">说出险境，<br><span class="hero-accent">立刻给你生路。</span></h1>
+          <p class="hero-lede">点一下麦克风，说清你在哪、发生了什么。生路会马上用语音告诉你：先做什么、千万别做什么、怎么求救。</p>
+        </div>
+
+        <div class="voice-console" id="voiceConsole" data-state="idle" tabindex="-1">
+          <div class="console-top">
+            <div class="console-status">
+              <span class="status-dot" aria-hidden="true"></span>
+              <span id="statusText" role="status" aria-live="polite">语音待命</span>
+            </div>
+            <span class="console-hint" id="statusHint">点击麦克风，或直接打字</span>
+          </div>
+          <div class="transcript" id="transcript">
+            <span class="transcript-label" id="transcriptLabel">试着说</span>
+            <p class="transcript-text" id="transcriptText">“厨房油锅起火了”　“楼道里全是烟，门把手很烫”　“在山上听到像火车一样的轰鸣”</p>
+          </div>
+          <div class="mic-zone">
+            <button id="micButton" class="mic-button" type="button" aria-label="开始语音描述险情" aria-pressed="false">
+              <span class="mic-rings" aria-hidden="true"><i></i><i></i></span>
+              <span class="mic-core" id="micCore" aria-hidden="true"></span>
+            </button>
+            <div class="mic-copy">
+              <strong id="micHint">按一下，直接说</strong>
+              <span id="micSub">中文语音 · 说完自动识别</span>
+            </div>
+          </div>
+          <form id="textForm" class="text-form" autocomplete="off">
+            <label class="sr-only" for="textInput">输入你遇到的险情</label>
+            <span class="text-form-icon" id="keyboardIcon" aria-hidden="true"></span>
+            <input id="textInput" name="query" type="text" maxlength="120" placeholder="也可以打字：六楼着火，门把手很烫…" enterkeyhint="send">
+            <button id="textSubmit" class="text-submit" type="submit" aria-label="发送文字描述"></button>
+          </form>
+        </div>
+
+        <section class="scenario-bank" aria-labelledby="bankTitle">
+          <div class="bank-head">
+            <h2 id="bankTitle">或者，直接点一个险情</h2>
+            <span>点一下，立即播报并显示步骤</span>
+          </div>
+          <div id="scenarioGrid" class="scenario-grid"></div>
+        </section>
+
+        <div class="hotline-strip" aria-label="紧急求助电话">
+          <span class="hotline-title"><span id="hotlineIcon" aria-hidden="true"></span>紧急电话</span>
+          <a class="hotline" href="tel:119"><b>119</b><span>火警 / 救援</span></a>
+          <a class="hotline" href="tel:110"><b>110</b><span>报警</span></a>
+          <a class="hotline" href="tel:120"><b>120</b><span>急救</span></a>
+          <a class="hotline" href="tel:12119"><b>12119</b><span>森林火警</span></a>
+        </div>
+      </section>
+
+      <aside class="guide-panel" id="guidePanel" aria-label="逃生指令卡" data-category="general">
+        <header class="guide-top">
+          <span class="guide-kicker"><span class="kicker-mark" aria-hidden="true"></span>生路 · 现场指令卡</span>
+          <span class="speaking-pill" id="speakingPill" hidden><span class="eq" aria-hidden="true"><i></i><i></i><i></i><i></i></span>正在播报</span>
+        </header>
+        <div class="guide-scroll" id="guideScroll" tabindex="-1">
+          <div class="guide-meta">
+            <span class="guide-badge" id="guideBadge">通用原则</span>
+            <span class="guide-counter" id="guideCounter">START HERE</span>
+          </div>
+          <h2 id="guideTitle" class="guide-title">先保命，再求救</h2>
+
+          <section class="primary-card" aria-labelledby="primaryLabel">
+            <div class="primary-label" id="primaryLabel"><span class="primary-bolt" id="primaryIcon" aria-hidden="true"></span>先做这件事</div>
+            <p id="guidePrimary"></p>
+          </section>
+
+          <section class="steps-section" aria-labelledby="stepsTitle">
+            <div class="section-heading"><h3 id="stepsTitle">按顺序做</h3><span>STEP BY STEP</span></div>
+            <ol id="guideSteps" class="steps-list"></ol>
+          </section>
+
+          <section class="donts-card" aria-labelledby="dontsTitle">
+            <div class="donts-head"><span class="donts-icon" id="dontsIcon" aria-hidden="true"></span><h3 id="dontsTitle">千万不要</h3></div>
+            <ul id="guideDonts" class="donts-list"></ul>
+          </section>
+
+          <section class="call-card" aria-labelledby="callTitle">
+            <div class="call-head">
+              <div class="call-heading"><span class="call-icon" id="callIcon" aria-hidden="true"></span><h3 id="callTitle">求救这样说</h3></div>
+              <div class="call-numbers" id="callNumbers"></div>
+            </div>
+            <p class="call-script" id="callScript"></p>
+            <p class="call-note" id="callNote" hidden></p>
+          </section>
+
+          <section class="followups" id="followupsSection" aria-labelledby="followupsTitle">
+            <div class="section-heading"><h3 id="followupsTitle">接着问</h3><span>ONE-TAP FOLLOW-UP</span></div>
+            <div class="chip-row" id="followupChips"></div>
+          </section>
+
+          <p class="field-note"><span class="field-note-icon" id="noteIcon" aria-hidden="true"></span><span>通用逃生建议，不能替代专业救援；请以现场指挥为准。</span></p>
+        </div>
+        <footer class="guide-footer">
+          <button id="speakButton" class="btn btn-primary" type="button"><span class="btn-icon" id="speakIcon" aria-hidden="true"></span><span id="speakButtonText">播报指令</span></button>
+          <button id="stopButton" class="btn btn-ghost" type="button" disabled aria-label="停止播报"><span class="btn-icon" id="stopIcon" aria-hidden="true"></span><span class="btn-text">停止</span></button>
+          <button id="rateButton" class="btn btn-ghost btn-rate" type="button" title="切换播报语速" aria-label="切换播报语速">1.0×</button>
+        </footer>
+      </aside>
+    </main>
+
+    <button id="floatingMic" class="floating-mic" type="button" aria-label="开始语音描述险情" aria-pressed="false" hidden>
+      <span class="floating-rings" aria-hidden="true"><i></i></span>
+      <span class="floating-core" id="floatingMicCore" aria-hidden="true"></span>
+    </button>
+    <button id="carExitButton" class="car-exit" type="button" aria-label="退出车载模式">
+      <span class="car-exit-icon" id="carExitIcon" aria-hidden="true"></span>
+      <span>退出车载</span>
+    </button>
+    <div id="floatingBubble" class="floating-bubble" aria-hidden="true" hidden>
+      <span class="floating-bubble-label" id="floatingBubbleLabel">正在听</span>
+      <span class="floating-bubble-text" id="floatingBubbleText"></span>
+    </div>
+
+    <div id="toast" class="toast" role="status" aria-live="polite" hidden>
+      <span class="toast-icon" id="toastIcon" aria-hidden="true"></span>
+      <span id="toastText"></span>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="helpModal" hidden>
+    <section class="help-modal" role="dialog" aria-modal="true" aria-labelledby="helpTitle" tabindex="-1">
+      <header class="help-head">
+        <div>
+          <span class="guide-kicker"><span class="kicker-mark" aria-hidden="true"></span>使用说明 · HOW TO USE</span>
+          <h2 id="helpTitle">危急时刻，怎么用「生路」</h2>
+        </div>
+        <button id="helpClose" class="modal-close" type="button" aria-label="关闭使用说明"></button>
+      </header>
+      <div class="help-body">
+        <div class="help-steps">
+          <div class="help-step">
+            <span class="help-step-num">01</span>
+            <div><h3>点麦克风，说清三件事</h3><p>点一下麦克风，直接说：你在哪里、发生了什么、现在是否安全。说完停顿一下会自动识别，再点一下可以手动结束。首次使用请允许浏览器访问麦克风。</p></div>
+          </div>
+          <div class="help-step">
+            <span class="help-step-num">02</span>
+            <div><h3>听指令，照着顺序做</h3><p>生路会立刻播报“先做这件事”，右侧卡片同时给出完整步骤、禁忌和报警话术。没听清可以重播，也可以点“接着问”补充细节。</p></div>
+          </div>
+          <div class="help-step">
+            <span class="help-step-num">03</span>
+            <div><h3>到安全处，拨打求救电话</h3><p>火警 119、报警 110、急救 120、森林火警 12119。说清地址、险情、人数和伤情；不确定时，优先听从 119 / 120 调度员指导。</p></div>
+          </div>
+        </div>
+        <div class="help-grid">
+          <article>
+            <h3>语音识别</h3>
+            <p>由浏览器提供，Chrome / Edge 支持最好，通常需联网并允许麦克风；不支持或没网时可打字、点选，方案可离线查。右上角可切换 6 种语音模式，方言识别取决于浏览器支持，并补充了常见方言说法。</p>
+          </article>
+          <article>
+            <h3>可以问什么</h3>
+            <p>火灾、泥石流、地震、洪水内涝、溺水、踩踏、燃气泄漏、电梯困人，以及“门把手很烫”“车掉进水里”“森林着火了”等 32 个具体困境。也可以直接点选和连续追问。</p>
+          </article>
+          <article>
+            <h3>关于播报</h3>
+            <p>右上角可开关自动播报；卡片底部可重播、停止、切换 1.0× / 1.25× / 1.5× 语速，播报时点麦克风可打断。粤语、东北话、陕西话使用在线方言语音（需联网）；四川话、河南话暂无免密方言音色，会回退本机或普通话语音。首页可进入车载模式：大按钮、语音优先、保持亮屏；Android 安装包还提供独立的“生路 · 车载”入口。</p>
+          </article>
+          <article>
+            <h3>重要提醒</h3>
+            <p>真正遇到紧急情况，请第一时间拨打 119 / 110 / 120。生路提供的是通用逃生建议，不能替代专业救援；复合险情和现场特殊情况，请以消防、公安、急救人员指挥为准。</p>
+          </article>
+        </div>
+        <div class="help-shortcuts">
+          <span><kbd>空格</kbd> 开始 / 结束说话<small>光标不在输入框或按钮上时</small></span>
+          <span><kbd>Enter</kbd> 发送文字描述</span>
+          <span><kbd>Esc</kbd> 停止播报 / 关闭弹窗</span>
+        </div>
+        <div class="help-emergency" aria-label="紧急电话">
+          <span class="help-emergency-title">紧急电话</span>
+          <a href="tel:119">火警 119</a>
+          <a href="tel:110">报警 110</a>
+          <a href="tel:120">急救 120</a>
+          <a href="tel:12119">森林火警 12119</a>
+        </div>
+      </div>
+      <footer class="help-foot">
+        <button id="helpDone" class="btn btn-primary" type="button">知道了，开始使用<span class="btn-icon" id="helpDoneIcon" aria-hidden="true"></span></button>
+      </footer>
+    </section>
+  </div>
+
+  <noscript>
+    <div class="noscript">生路需要启用 JavaScript 才能识别险情。若你正处于危险中，请立即拨打 119（火警/救援）、110（报警）或 120（急救）。</div>
+  </noscript>
+
+  <script src="data/guides.js" defer></script>
+  <script src="data/dialects.js" defer></script>
+  <script src="engine.js" defer></script>
+  <script src="icons.js" defer></script>
+  <script src="audio/manifest.js" defer></script>
+  <script src="app.js" defer></script>
+</body>
+</html>

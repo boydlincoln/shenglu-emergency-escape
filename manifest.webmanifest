@@ -1,0 +1,49 @@
+{
+  "name": "生路 · 语音应急逃生助手",
+  "short_name": "生路",
+  "description": "语音优先的紧急安全逃生指南：支持手机与车载模式、6 种语音模式与方言播报；火灾、泥石流、地震、洪水、溺水、踩踏、燃气泄漏、电梯困人，一句话给出逃生步骤。",
+  "lang": "zh-CN",
+  "dir": "ltr",
+  "id": "./",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#0A100D",
+  "theme_color": "#0A100D",
+  "shortcuts": [
+    {
+      "name": "车载模式",
+      "short_name": "车载",
+      "description": "大按钮、语音优先的车载界面",
+      "url": "./?car=1",
+      "icons": [
+        {
+          "src": "icons/icon-192.png",
+          "sizes": "192x192",
+          "type": "image/png"
+        }
+      ]
+    }
+  ],
+  "icons": [
+    {
+      "src": "icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icons/icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}

@@ -1,0 +1,30 @@
+# 依赖（按 package-lock.json / npm install 恢复）
+node_modules/
+
+# 本地缓存、日志与发布构建产物
+.cache/
+dist/
+*.log
+
+# 系统与编辑器
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+*.iml
+
+# Android 本地构建环境与中间产物
+android-app/.gradle/
+android-app/build/
+android-app/app/build/
+android-app/local.properties
+
+# Android WebView 离线资源由脚本生成：
+#   npm run mobile:assets   # 同步 Web 资源
+#   npm run mobile:audio    # 生成 99 段内置方言音频（需联网）
+# 不把生成的 APK / 音频提交到源码仓库；需要分发给用户时放到 Releases。
+android-app/app/src/main/assets/web/
+
+# 旧版诊断截图
+diagnostic-screen*.png
+dsh-window.png
