@@ -1,0 +1,11 @@
+#!/bin/sh
+# 生路 · 推送前隐私检查
+# 启用方式（每个克隆执行一次）：
+#   git config core.hooksPath .githooks
+# 发现本机路径、令牌/密钥、个人邮箱、手机号、DSH Session ID 等内容时会阻止推送。
+if ! command -v node >/dev/null 2>&1; then
+  echo "privacy-check: 未找到 node，无法执行隐私检查；已阻止推送。" >&2
+  echo "请安装 Node.js 或临时使用 git push --no-verify（不建议）。" >&2
+  exit 1
+fi
+exec node "scripts/check-privacy.mjs" --pre-push "$@"

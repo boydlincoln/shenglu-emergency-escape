@@ -16,6 +16,7 @@
 *.cmd text eol=crlf
 *.bat text eol=crlf
 gradlew text eol=lf
+/.githooks/pre-push text eol=lf
 
 # 二进制资源不做换行转换。
 *.png binary

@@ -18,10 +18,10 @@
 
 ## 二、上传前检查
 
-当前工作目录：`F:\deepseekharness\zpp`。先确认：
+先进入你的项目目录（下面用 `<项目目录>` 表示），再确认：
 
 ```powershell
-cd F:\deepseekharness\zpp
+cd <项目目录>
 git config user.name
 git config user.email
 git status --short
@@ -34,7 +34,33 @@ git status --short
   - 由脚本生成的 `android-app/app/src/main/assets/web/`（含 99 段内置方言音频与 APK 所需 Web 资源）。
 - `package-lock.json`、`data/`、`scripts/`、`tests/`、`tests/screenshots/` 与 Android 源工程需要提交。
 - **不要提交**：个人访问令牌、密码、`.env`、手机号/密钥等敏感信息；`dist/` 里的 APK 和 zip 也不进源码历史。
-- 当前工作区已经初始化了本地 Git 仓库并完成首个提交（`398c473`）。正常情况下**不需要再执行 `git init`、`git add`、`git commit`**，直接配置远程并推送即可；下面的完整流程仅作为全新克隆/重新初始化时的参考。
+- 当前工作区已经初始化为本地 Git 仓库，并关联了 GitHub 远端 `origin`；`main` 跟踪 `origin/main`。正常情况下**不需要再执行 `git init`**，日常在项目目录执行 `npm run privacy:check`、`git add`、`git commit`、`git push` 即可；下面的完整流程仅作为全新克隆/重新初始化时的参考。
+
+### 推送前隐私检查
+
+仓库内置了推送前隐私检查：
+
+- 检查器：`scripts/check-privacy.mjs`，也会扫描**本次推送涉及的新提交**，不只当前工作区。
+- 本地钩子：`.githooks/pre-push`。启用一次后，每次 `git push` 会自动运行检查；发现本机绝对路径、用户主目录、个人邮箱/手机号、令牌/私钥、本地代理地址、DSH Session ID、`local.properties` 等内容会中止推送。
+- 钩子不会自动进入其他克隆，需要在每个克隆中执行一次：
+
+  ```powershell
+  git config core.hooksPath .githooks
+  ```
+
+- 手动扫描当前 `HEAD`：
+
+  ```powershell
+  npm run privacy:check
+  ```
+
+- 扫描一个待检查文件：
+
+  ```powershell
+  node scripts/check-privacy.mjs --file path/to/file
+  ```
+
+检查有误报或确需绕过时，可以在明确风险后临时使用 `git push --no-verify`；但不要把密钥、令牌、本机凭据或带个人信息的截图提交进仓库。图片/音视频、提交作者邮箱等不在自动检查范围内，仍需人工确认。
 
 ## 三、推送到 Gitee
 
@@ -43,7 +69,7 @@ git status --short
 **当前仓库直接推送：**
 
 ```powershell
-cd F:\deepseekharness\zpp
+cd <项目目录>
 git remote add origin https://gitee.com/<你的用户名>/shenglu-emergency-escape.git
 git push -u origin main
 ```
@@ -51,7 +77,7 @@ git push -u origin main
 如果后续新增/修改了文件，再执行 `git add .`、`git commit -m "..."`。全新初始化仓库的完整流程如下（已有 `.git` 时跳过）：
 
 ```powershell
-cd F:\deepseekharness\zpp
+cd <项目目录>
 git init -b main
 git add .
 git status --short
@@ -104,8 +130,8 @@ Android（生成资源与 APK 均需要本机 JDK 17、Android SDK 和网络）�
 ```powershell
 npm run mobile:assets   # 同步 Web 资源到 android-app
 npm run mobile:audio    # 重新生成内置方言 MP3（输出不进入 Git）
-$env:JAVA_HOME = 'C:\Program Files\Java\jdk-17.0.18'
-$env:ANDROID_HOME = 'D:\Android\SDK'
+$env:JAVA_HOME = '<你的 JDK 17 安装目录>'
+$env:ANDROID_HOME = '<你的 Android SDK 目录>'
 cd android-app
 .\gradlew.bat assembleDebug
 ```

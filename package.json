@@ -8,6 +8,8 @@
     "test": "node --test tests/",
     "test:e2e": "node tests/e2e.mjs",
     "test:tts": "node scripts/tts-smoke.mjs",
+    "privacy:check": "node scripts/check-privacy.mjs",
+    "privacy:setup": "git config core.hooksPath .githooks",
     "mobile:audio": "node scripts/generate-mobile-audio.mjs",
     "mobile:assets": "node scripts/sync-mobile-assets.mjs",
     "icons": "node scripts/generate-icons.mjs"

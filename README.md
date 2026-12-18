@@ -145,8 +145,8 @@ npm run mobile:assets
 npm run mobile:audio
 
 # 3. 构建调试 APK（PowerShell 示例）
-$env:JAVA_HOME = 'C:\Program Files\Java\jdk-17.0.18'
-$env:ANDROID_HOME = 'D:\Android\SDK'
+$env:JAVA_HOME = '<你的 JDK 17 安装目录>'
+$env:ANDROID_HOME = '<你的 Android SDK 目录>'
 cd android-app
 .\gradlew.bat assembleDebug
 ```
